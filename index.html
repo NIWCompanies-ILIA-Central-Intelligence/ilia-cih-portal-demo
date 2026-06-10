@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ILIA CIH Portal — Dashboard Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #004372; --blue-mid: #0076BD; --blue-light: #66A4D9;
+    --blue-pale: #EBF4FB; --green: #30934C; --green-pale: #E6F5EA;
+    --white: #FFFFFF; --off-white: #F5F7FA; --ink: #0D1F2D;
+    --muted: #6B7E8F; --border: #D4DFE9;
+    --amber: #F4A623; --amber-pale: #FEF4E3;
+    --red: #DC2626; --red-pale: #FEF2F2;
+    --purple: #7C3AED; --purple-pale: #F3EFFE;
+    --sidebar-bg: #0D1F2D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: #E8EDF2; color: var(--ink); }
+  a { text-decoration: none; color: inherit; }
+
+  /* PAGE HEADER */
+  .page-header {
+    background: var(--blue-deep); padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .page-header::before {
+    content: ''; position: absolute; width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,118,189,0.25) 0%, transparent 70%);
+    top: -150px; right: -50px; border-radius: 50%;
+  }
+  .page-header-left { position: relative; z-index: 1; }
+  .page-header-badge { display: inline-block; background: rgba(124,58,237,0.25); color: #C4B5FD; font-family: 'DM Mono',monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(124,58,237,0.3); margin-bottom: 8px; }
+  .page-header h1 { font-family: 'DM Serif Display',serif; font-size: 24px; color: white; }
+  .page-header h1 em { color: #C4B5FD; font-style: italic; }
+  .page-header p { color: rgba(255,255,255,0.55); font-size: 13px; margin-top: 4px; }
+  .back-link { color: rgba(255,255,255,0.5); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; position: relative; z-index: 1; }
+  .back-link:hover { color: white; }
+
+  /* SEAT SWITCHER */
+  .seat-switcher {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 14px 32px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .switcher-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .seat-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    border: 1.5px solid var(--border); background: var(--off-white); color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .seat-btn:hover { border-color: var(--blue-mid); color: var(--blue-mid); background: var(--blue-pale); }
+  .seat-btn.active { background: var(--sidebar-bg); color: white; border-color: var(--sidebar-bg); }
+  .seat-btn .seat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* PORTAL FRAME */
+  .portal-wrap { max-width: 1200px; margin: 24px auto; padding: 0 24px 60px; }
+  .portal-frame {
+    background: var(--white); border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    overflow: hidden; display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 600px;
+  }
+
+  /* SIDEBAR */
+  .sidebar { background: var(--sidebar-bg); display: flex; flex-direction: column; }
+  .sidebar-logo { padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo-text { font-weight: 800; font-size: 15px; color: white; margin-bottom: 2px; }
+  .sidebar-logo-text span { color: #C4B5FD; }
+  .sidebar-user { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .sidebar-seat { margin: 12px 18px 4px; }
+  .sidebar-seat-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 5px 10px; font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 600; }
+  .sidebar-nav { padding: 8px 10px; flex: 1; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: rgba(255,255,255,0.55); cursor: pointer; transition: all 0.15s; margin-bottom: 2px; }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: white; font-weight: 600; }
+  .nav-item .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--red); color: white; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+  .nav-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 8px 10px; }
+  .sidebar-footer { padding: 12px 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .nav-item.settings { color: rgba(255,255,255,0.35); font-size: 12px; }
+
+  /* MAIN CONTENT */
+  .main-content { background: var(--off-white); display: flex; flex-direction: column; }
+  .main-topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 13px 22px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+  .topbar-chips { display: flex; gap: 8px; }
+  .topbar-chip { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+  .tc-green { background: var(--green-pale); color: var(--green); }
+  .tc-blue { background: var(--blue-pale); color: var(--blue-mid); }
+  .tc-amber { background: var(--amber-pale); color: #9B5500; }
+  .tc-purple { background: var(--purple-pale); color: var(--purple); }
+
+  /* CHAT AREA */
+  .chat-area { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .chat-msg { max-width: 78%; }
+  .chat-msg.user { align-self: flex-end; }
+  .chat-msg.ai { align-self: flex-start; }
+  .chat-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .chat-label.right { text-align: right; }
+  .chat-bubble { padding: 11px 15px; border-radius: 12px; font-size: 13px; line-height: 1.55; }
+  .chat-msg.user .chat-bubble { background: var(--blue-mid); color: white; border-radius: 12px 12px 2px 12px; }
+  .chat-msg.ai .chat-bubble { background: var(--white); border: 1px solid var(--border); color: var(--ink); border-radius: 12px 12px 12px 2px; }
+  .chat-bubble strong { font-weight: 700; }
+  .chat-bubble .tag { display: inline-block; background: var(--red-pale); color: var(--red); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; margin: 0 2px; }
+  .chat-bubble .tag.blue { background: var(--blue-pale); color: var(--blue-mid); }
+
+  /* DASHBOARD PANELS */
+  .dashboard-area { flex: 1; padding: 20px 24px; overflow-y: auto; }
+  .dash-grid { display: grid; gap: 14px; }
+  .dash-grid-2 { grid-template-columns: 1fr 1fr; }
+  .dash-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .dash-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .dash-card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .dash-card-title { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .dash-card-body { padding: 14px 16px; }
+  .stat-num { font-family: 'DM Mono',monospace; font-size: 28px; font-weight: 600; color: var(--ink); }
+  .stat-label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .list-item { padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  .list-item:last-child { border-bottom: none; }
+  .list-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .lb-red { background: var(--red-pale); color: var(--red); }
+  .lb-blue { background: var(--blue-pale); color: var(--blue-mid); }
+  .lb-green { background: var(--green-pale); color: var(--green); }
+  .lb-amber { background: var(--amber-pale); color: #9B5500; }
+
+  /* INPUT BAR */
+  .input-bar { background: var(--white); border-top: 1px solid var(--border); padding: 12px 18px; display: flex; gap: 10px; align-items: center; }
+  .input-field { flex: 1; background: var(--off-white); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; font-size: 13px; color: var(--muted); font-family: 'DM Sans',sans-serif; }
+  .send-btn { background: var(--blue-mid); color: white; border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+  /* DASHBOARD DISPLAY TOGGLE */
+  .view-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .view-btn { padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--white); color: var(--muted); cursor: pointer; }
+  .view-btn.active { background: var(--blue-mid); color: white; border-color: var(--blue-mid); }
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-left">
+    <a href="https://niwcompanies-ilia-central-intelligence.github.io/ilia-cih-portal/" class="back-link">← Portal Vision</a>
+    <div class="page-header-badge">Interactive Preview — Phase 2 Concept</div>
+    <h1>ILIA <em>CIH Portal</em> — Dashboard Preview</h1>
+    <p>Switch between seat types to see each role's personalized workspace</p>
+  </div>
+  <a href="https://niwcompanies-ilia-central-intelligence.github.io/ilia-hub-team/" class="back-link">← CIH Hub</a>
+</div>
+
+<!-- SEAT SWITCHER -->
+<div class="seat-switcher">
+  <span class="switcher-label">Viewing as:</span>
+  <button class="seat-btn active" onclick="switchSeat('ops')" id="btn-ops">
+    <span class="seat-dot" style="background:#0076BD;"></span> Operations
+  </button>
+  <button class="seat-btn" onclick="switchSeat('pm')" id="btn-pm">
+    <span class="seat-dot" style="background:#7C3AED;"></span> PM / Dev
+  </button>
+  <button class="seat-btn" onclick="switchSeat('support')" id="btn-support">
+    <span class="seat-dot" style="background:#30934C;"></span> Support
+  </button>
+  <button class="seat-btn" onclick="switchSeat('sales')" id="btn-sales">
+    <span class="seat-dot" style="background:#F4A623;"></span> Sales
+  </button>
+  <button class="seat-btn" onclick="switchSeat('marketing')" id="btn-marketing">
+    <span class="seat-dot" style="background:#E65100;"></span> Marketing
+  </button>
+  <button class="seat-btn" onclick="switchSeat('admin')" id="btn-admin">
+    <span class="seat-dot" style="background:#0D1F2D;"></span> Admin
+  </button>
+</div>
+
+<!-- PORTAL FRAME -->
+<div class="portal-wrap">
+  <div class="portal-frame" id="portalFrame">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-text">ILIA <span>CIH</span> Portal</div>
+        <div class="sidebar-user" id="sidebar-user">marissa.castillo@simplicity...</div>
+      </div>
+      <div class="sidebar-seat">
+        <div class="sidebar-seat-badge" id="sidebar-seat-badge">⚙️ Operations Seat</div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="nav-item settings">⚙️ Settings</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="mainContent">
+      <div class="main-topbar">
+        <div class="topbar-title" id="topbar-title">AI Assistant — Operations</div>
+        <div class="topbar-chips" id="topbar-chips"></div>
+      </div>
+      <div id="contentArea"></div>
+      <div class="input-bar" id="inputBar">
+        <input class="input-field" type="text" placeholder="Type a message..." id="chatInput">
+        <button class="send-btn">Send →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SEATS = {
+  ops: {
+    label: 'Operations Seat',
+    emoji: '⚙️',
+    color: '#0076BD',
+    user: 'marissa.castillo@simplicity...',
+    topbarTitle: 'AI Assistant — Operations',
+    chips: [
+      {text:'✓ CIH Connected', cls:'tc-green'},
+      {text:'✓ JIRA Live', cls:'tc-blue'},
+      {text:'✓ Confluence', cls:'tc-blue'}
+    ],
+    nav: [
+      {icon:'💬', label:'AI Assistant', active:true},
+      {icon:'📌', label:'My JIRA Queue', badge:'3'},
+      {icon:'📋', label:'Active SOPs'},
+      {icon:'📊', label:'Project Status'},
+      {icon:'📘', label:'Confluence'},
+      {icon:'📄', label:'DBR Tracker'},
+    ],
+    view: 'chat',
+    chat: [
+      {role:'user', name:'Marissa', text:"What's the current status on the DBR project and are there any open tickets assigned to me?"},
+      {role:'ai', name:'ILIA Operations Assistant', text:"The DBR MVP is currently <strong>blocked</strong> on two items — data readiness <span class='tag'>B1</span> and DocuSign implementation <span class='tag'>B2</span>, awaiting Chris Lane. You have <strong>3 open JIRA tickets</strong> assigned to you: NIWD-1735 (data quality, Urgent), NIWD-1742 (DocuSign envelope build), and NIWD-1023. Want me to pull up the details or draft a status update?"},
+      {role:'user', name:'Marissa', text:"Draft a status update for the team on DBR"},
+      {role:'ai', name:'ILIA Operations Assistant', text:"Here's a draft status update:\n\n<strong>DBR MVP — Status Update (Jun 6, 2026)</strong>\n\nThe DBR MVP remains blocked on two critical items. B1: Data readiness — the deathBenefitReduction field is blank or zero for the majority of Year 10–15 policies (27,649 rows in DOMO). B2: DocuSign implementation has not yet started, pending kickoff with Chris Lane. No Phase 1 build work can begin until both blockers are resolved. Next step: Schedule B2 kickoff this week."},
+    ]
+  },
+  pm: {
+    label: 'PM / Dev Seat',
+    emoji: '💻',
+    color: '#7C3AED',
+    user: 'jamin.austin@simplicity...',
+    topbarTitle: 'AI Assistant — PM / Dev',
+    chips: [
+      {text:'✓ CIH Connected', cls:'tc-green'},
+      {text:'✓ GitHub Live', cls:'tc-blue'},
+      {text:'✓ JIRA Connected', cls:'tc-blue'}
+    ],
+    nav: [
+      {icon:'💬', label:'AI Assistant', active:true},
+      {icon:'📌', label:'JIRA Backlog', badge:'12'},
+      {icon:'⚙️', label:'GitHub Repos'},
+      {icon:'🚀', label:'Active Projects'},
+      {icon:'📘', label:'Confluence'},
+      {icon:'🎨', label:'Prototypes'},
+      {icon:'📊', label:'Sprint Board'},
+    ],
+    view: 'chat',
+    chat: [
+      {role:'user', name:'Jamin', text:"Create a new prototype called ilia-settlor-v2 and push it to the NIW GitHub org"},
+      {role:'ai', name:'ILIA PM Assistant', text:"Creating <span class='tag blue'>ilia-settlor-v2</span> in the NIWCompanies-ILIA-Central-Intelligence org now. I'll build the initial HTML scaffold, push to main, and enable GitHub Pages. The live URL will be:\n\n<strong>https://niwcompanies-ilia-central-intelligence.github.io/ilia-settlor-v2/</strong>\n\nShould I base it on the existing Master Settlor Portal structure, or start fresh?"},
+      {role:'user', name:'Jamin', text:"Base it on existing settlor portal, add a new Authorized Signer management section"},
+      {role:'ai', name:'ILIA PM Assistant', text:"Got it — pulling the existing ilia-master-settlor codebase structure and adding an Authorized Signer section. I'll include: signer list view, add/edit/remove actions, signature status indicators, and a DocuSign trigger button. Pushing now — ready in about 60 seconds."},
+    ]
+  },
+  support: {
+    label: 'Support Seat',
+    emoji: '🎧',
+    color: '#30934C',
+    user: 'support.agent@simplicity...',
+    topbarTitle: 'AI Assistant — Client Support',
+    chips: [
+      {text:'✓ CIH Connected', cls:'tc-green'},
+      {text:'✓ Client Flows', cls:'tc-green'},
+      {text:'✓ Policy Status', cls:'tc-green'}
+    ],
+    nav: [
+      {icon:'💬', label:'AI Assistant', active:true},
+      {icon:'👤', label:'Client Lookup'},
+      {icon:'📋', label:'Open Cases', badge:'7'},
+      {icon:'📜', label:'Policy Status'},
+      {icon:'🔺', label:'Escalation Queue'},
+      {icon:'📖', label:'SOPs & Guides'},
+    ],
+    view: 'chat',
+    chat: [
+      {role:'user', name:'Support', text:"Client John Smith is asking about the status of his Kai-Zen policy enrollment — he says he submitted documents 2 weeks ago"},
+      {role:'ai', name:'ILIA Support Assistant', text:"Looking up John Smith's enrollment... Based on the ILIA workflow, documents submitted 2 weeks ago should be in the <strong>carrier review</strong> stage. Here's a compliant response you can send:\n\n<em>\"Thank you for your patience, Mr. Smith. Your documents have been received and are currently under review by the carrier. Standard processing time is 2–4 weeks. You will receive a notification once a decision has been made. Please don't hesitate to reach out if you have any questions.\"</em>\n\nWould you like me to check ILIA for his specific case status?"},
+      {role:'user', name:'Support', text:"Yes check his status and also what carrier is his policy with?"},
+      {role:'ai', name:'ILIA Support Assistant', text:"I'd need client portal access to pull live policy data — that connects once the codebase mirror is complete. For now I can help draft responses and guide you through the enrollment workflow. Would you like the full enrollment status checklist to walk through with the client?"},
+    ]
+  },
+  sales: {
+    label: 'Sales Seat',
+    emoji: '📈',
+    color: '#F4A623',
+    user: 'sales.rep@simplicity...',
+    topbarTitle: 'AI Assistant — Sales',
+    chips: [
+      {text:'✓ CIH Connected', cls:'tc-green'},
+      {text:'✓ Carrier Guides', cls:'tc-amber'},
+      {text:'✓ Kai-Zen Context', cls:'tc-amber'}
+    ],
+    nav: [
+      {icon:'💬', label:'AI Assistant', active:true},
+      {icon:'📊', label:'My Pipeline'},
+      {icon:'📖', label:'Carrier Quick-Ref'},
+      {icon:'🧮', label:'Kai-Zen Calculator'},
+      {icon:'📣', label:'Marketing Assets'},
+      {icon:'👥', label:'Agent Resources'},
+      {icon:'🎯', label:'Lead Management'},
+    ],
+    view: 'chat',
+    chat: [
+      {role:'user', name:'Sales', text:"What are the current eligible carriers for Kai-Zen and what states does each cover?"},
+      {role:'ai', name:'ILIA Sales Assistant', text:"Here are the current Kai-Zen eligible carriers:\n\n<strong>National Life (LSW)</strong> — Available in most states, excluding NY\n<strong>Allianz Life</strong> — Available in most states, excluding NY\n<strong>North American</strong> — Available in most states\n<strong>Nationwide</strong> — Available in most states\n\nNote: <strong>New York is not covered</strong> by any current Kai-Zen carrier — if a client lives in NY, they are not eligible for this product.\n\nWould you like the detailed field availability report or carrier comparison for a specific client?"},
+      {role:'user', name:'Sales', text:"Can you draft a quick email to an agent explaining the Kai-Zen strategy?"},
+    ]
+  },
+  marketing: {
+    label: 'Marketing Seat',
+    emoji: '📣',
+    color: '#E65100',
+    user: 'marketing@simplicity...',
+    topbarTitle: 'AI Assistant — Marketing',
+    chips: [
+      {text:'✓ CIH Connected', cls:'tc-green'},
+      {text:'✓ Brand Guide', cls:'tc-amber'},
+      {text:'⏳ Strapi Pending', cls:'tc-amber'}
+    ],
+    nav: [
+      {icon:'💬', label:'AI Assistant', active:true},
+      {icon:'🌐', label:'Landing Pages', badge:'21'},
+      {icon:'🎨', label:'Brand Assets'},
+      {icon:'📹', label:'Videos & Media'},
+      {icon:'📧', label:'Email Campaigns'},
+      {icon:'📊', label:'Campaign Analytics'},
+      {icon:'✏️', label:'Content Editor'},
+    ],
+    view: 'chat',
+    chat: [
+      {role:'user', name:'Marketing', text:"What landing pages do we currently have for Allianz Kai-Zen?"},
+      {role:'ai', name:'ILIA Marketing Assistant', text:"Once the Strapi CMS API token is connected, I'll be able to pull the full list of Allianz Kai-Zen landing pages directly. Based on what I know from the ILIA agent link system, there should be configurations for:\n\n• <strong>Kai-Zen (Allianz Life)</strong>\n• <strong>Kai-Zen — Phy (Allianz Life)</strong>\n• <strong>Enhanced Split Dollar (Allianz)</strong>\n\nEach maps to a specific landing page URL in Strapi. Once connected I can show you the full content, let you edit copy, and publish updates — all from here.\n\nWant me to help draft updated landing page copy in the meantime?"},
+      {role:'user', name:'Marketing', text:"Yes — draft new hero copy for the Kai-Zen Allianz landing page"},
+    ]
+  },
+  admin: {
+    label: 'Admin Seat',
+    emoji: '🔑',
+    color: '#0D1F2D',
+    user: 'jamin.austin@simplicity...',
+    topbarTitle: 'Admin Dashboard',
+    chips: [
+      {text:'✓ All Systems', cls:'tc-green'},
+      {text:'✓ Full Access', cls:'tc-blue'},
+    ],
+    nav: [
+      {icon:'📊', label:'Dashboard', active:true},
+      {icon:'👥', label:'User Management'},
+      {icon:'🪑', label:'Seat Configuration'},
+      {icon:'🔗', label:'Connectors'},
+      {icon:'💬', label:'AI Assistant'},
+      {icon:'📌', label:'JIRA'},
+      {icon:'⚙️', label:'GitHub'},
+      {icon:'📘', label:'Confluence'},
+      {icon:'📋', label:'Audit Log'},
+    ],
+    view: 'dashboard',
+    dashStats: [
+      {num:'6', label:'Active Seats', color:'var(--blue-mid)'},
+      {num:'3', label:'Connectors Live', color:'var(--green)'},
+      {num:'4', label:'Pending Setup', color:'var(--amber)'},
+      {num:'2', label:'Team Members', color:'var(--purple)'},
+    ],
+    dashPanels: [
+      {
+        title:'Team Members',
+        items:[
+          {text:'Jamin Austin — Admin Seat', badge:'Admin', badgeCls:'lb-blue'},
+          {text:'Kyle Simmons — PM / Dev Seat', badge:'Active', badgeCls:'lb-green'},
+          {text:'Marissa Castillo — Operations Seat', badge:'Invite Pending', badgeCls:'lb-amber'},
+        ]
+      },
+      {
+        title:'Connection Status',
+        items:[
+          {text:'Claude AI', badge:'Connected', badgeCls:'lb-green'},
+          {text:'JIRA + Confluence', badge:'Connected', badgeCls:'lb-green'},
+          {text:'GitHub Org', badge:'Live', badgeCls:'lb-green'},
+          {text:'Bitbucket Mirror', badge:'Pending', badgeCls:'lb-amber'},
+          {text:'Google Drive', badge:'Compliance Hold', badgeCls:'lb-red'},
+          {text:'Strapi CMS', badge:'Pending Token', badgeCls:'lb-amber'},
+        ]
+      }
+    ]
+  }
+};
+
+function switchSeat(seatId) {
+  // Update buttons
+  document.querySelectorAll('.seat-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + seatId).classList.add('active');
+
+  const seat = SEATS[seatId];
+
+  // Update sidebar
+  document.getElementById('sidebar-user').textContent = seat.user;
+  document.getElementById('sidebar-seat-badge').textContent = seat.emoji + ' ' + seat.label;
+
+  // Nav
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = seat.nav.map(item => `
+    <div class="nav-item ${item.active ? 'active' : ''}">
+      <span class="nav-icon">${item.icon}</span>
+      ${item.label}
+      ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+    </div>
+  `).join('') + '<div class="nav-divider"></div>';
+
+  // Topbar
+  document.getElementById('topbar-title').textContent = seat.topbarTitle;
+  document.getElementById('topbar-chips').innerHTML = seat.chips.map(c =>
+    `<span class="topbar-chip ${c.cls}">${c.text}</span>`
+  ).join('');
+
+  // Content
+  const contentArea = document.getElementById('contentArea');
+  const inputBar = document.getElementById('inputBar');
+
+  if (seat.view === 'dashboard') {
+    inputBar.style.display = 'none';
+    contentArea.className = 'dashboard-area';
+    contentArea.innerHTML = `
+      <div class="dash-grid dash-grid-${seat.dashStats.length}" style="margin-bottom:16px;">
+        ${seat.dashStats.map(s => `
+          <div class="dash-card">
+            <div class="dash-card-body" style="text-align:center;padding:18px;">
+              <div class="stat-num" style="color:${s.color}">${s.num}</div>
+              <div class="stat-label">${s.label}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="dash-grid dash-grid-2">
+        ${seat.dashPanels.map(panel => `
+          <div class="dash-card">
+            <div class="dash-card-header"><span class="dash-card-title">${panel.title}</span></div>
+            <div class="dash-card-body" style="padding:8px 16px;">
+              ${panel.items.map(item => `
+                <div class="list-item">
+                  <span style="flex:1;">${item.text}</span>
+                  <span class="list-badge ${item.badgeCls}">${item.badge}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    inputBar.style.display = 'flex';
+    contentArea.className = 'chat-area';
+    contentArea.innerHTML = seat.chat.map(msg => `
+      <div class="chat-msg ${msg.role}">
+        <div class="chat-label ${msg.role === 'user' ? 'right' : ''}">${msg.name}</div>
+        <div class="chat-bubble">${msg.text.replace(/\n/g, '<br>')}</div>
+      </div>
+    `).join('');
+  }
+}
+
+// Init
+switchSeat('ops');
+</script>
+</body>
+</html>
